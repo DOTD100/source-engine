@@ -30,6 +30,7 @@ def build(bld):
 			'../../public/tier2',
 			'../../common'
 		],
+		export_includes = ['.'],
 		use      = ['lua51', 'tier0', 'tier1', 'vstdlib'],
 		install_path = install_path,
 		idx      = bld.get_taskgen_count()
