@@ -1,0 +1,81 @@
+name: Android engine (aarch64)
+
+on:
+  push:
+    branches:
+      - android-glua
+  workflow_dispatch:
+
+jobs:
+  android-aarch64:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 1
+
+      - name: Cache toolchains
+        id: cache-tc
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ runner.temp }}/android-ndk-r10e
+            ${{ runner.temp }}/clang11
+          key: android-toolchains-r10e-clang11-v1
+
+      - name: Download NDK r10e
+        if: steps.cache-tc.outputs.cache-hit != 'true'
+        run: |
+          cd "${{ runner.temp }}"
+          curl -fL -o ndk.zip https://dl.google.com/android/repository/android-ndk-r10e-linux-x86_64.zip
+          unzip -q ndk.zip
+          rm ndk.zip
+
+      - name: Download clang 11
+        if: steps.cache-tc.outputs.cache-hit != 'true'
+        run: |
+          cd "${{ runner.temp }}"
+          curl -fL -o clang11.tar.xz https://github.com/llvm/llvm-project/releases/download/llvmorg-11.1.0/clang+llvm-11.1.0-x86_64-linux-gnu-ubuntu-16.04.tar.xz
+          mkdir -p clang11
+          tar -xf clang11.tar.xz -C clang11 --strip-components=1
+          rm clang11.tar.xz
+
+      - name: Configure
+        env:
+          ANDROID_NDK_HOME: ${{ runner.temp }}/android-ndk-r10e
+          NDK_HOME: ${{ runner.temp }}/android-ndk-r10e
+        run: |
+          export PATH="${{ runner.temp }}/clang11/bin:$PATH"
+          clang --version
+          ./waf configure -T release --togles --android=aarch64,host,21 --disable-warns
+
+      - name: Build
+        env:
+          ANDROID_NDK_HOME: ${{ runner.temp }}/android-ndk-r10e
+          NDK_HOME: ${{ runner.temp }}/android-ndk-r10e
+        run: |
+          export PATH="${{ runner.temp }}/clang11/bin:$PATH"
+          ./waf build -j4
+
+      - name: Collect outputs
+        if: always()
+        run: |
+          echo "--- built libraries ---"
+          find . -name '*.so' -not -path './lib/*' -not -path './thirdparty/*' | sort
+          mkdir -p dist
+          find . -maxdepth 4 -name '*.so' -not -path './lib/*' -not -path './thirdparty/*' -exec cp -v {} dist/ \;
+          ls -la dist
+
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: engine-android-aarch64
+          if-no-files-found: warn
+          path: |
+            dist/**
+            build/**/*.log
