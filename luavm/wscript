@@ -47,16 +47,11 @@ def options(opt):
 
 def configure(conf):
 	conf.env.append_unique('DEFINES', ['LUA_USE_POSIX', 'LUA_USE_DLOPEN'])
+	conf.env.append_unique('CFLAGS', ['-std=gnu99', '-Wno-unused', '-Wno-parentheses'])
 
 def build(bld):
 	srcroot = os.path.join('lua-5.1.5', 'src')
 	source = [os.path.join(srcroot, s) for s in LUA_SOURCES]
-
-	includes = [srcroot]
-
-	libs = ['m']
-	if bld.env.DEST_OS == 'android':
-		libs += ['ANDROID_SUPPORT']
 
 	install_path = None if bld.env.BUILD_SDK else bld.env.LIBDIR
 
@@ -65,9 +60,8 @@ def build(bld):
 		target   = PROJECT_NAME,
 		name     = PROJECT_NAME,
 		features = 'c',
-		includes = includes,
-		use      = libs,
-		cflags   = ['-std=gnu99', '-Wno-unused', '-Wno-parentheses'],
+		includes = [srcroot],
+		export_includes = [srcroot],
 		install_path = install_path,
 		idx      = bld.get_taskgen_count()
 	)
