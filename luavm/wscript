@@ -38,7 +38,7 @@ LUA_SOURCES = [
 	'lstrlib.c',
 	'ltablib.c',
 	'linit.c',
-	'lualib.c'
+	'loadlib.c'
 ]
 
 def options(opt):
