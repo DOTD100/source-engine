@@ -27,8 +27,7 @@ def build(bld):
 			'../../public',
 			'../../public/tier0',
 			'../../public/tier1',
-			'../../public/tier2',
-			'../../common'
+			'../../public/tier2'
 		],
 		export_includes = ['.'],
 		use      = ['lua51', 'tier0', 'tier1', 'vstdlib'],
