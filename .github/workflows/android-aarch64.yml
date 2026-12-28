@@ -66,8 +66,19 @@ jobs:
         env:
           ANDROID_NDK_HOME: ${{ runner.temp }}/android-ndk-r10e
           NDK_HOME: ${{ runner.temp }}/android-ndk-r10e
-          NDK_TOOLCHAIN_VERSION: clang
         run: |
+          # The SDL Android.mk enables clang-only warning flags; drop those lines for NDK r10e gcc.
+          python3 - <<'EOF'
+          p = 'thirdparty/SDL-src/Android.mk'
+          skip = ('-Wdocumentation ', '-Wdocumentation-unknown-command ', '-Wunreachable-code-break ',
+                  '-Wunneeded-internal-declaration ', '-Wmissing-variable-declarations ',
+                  '-Wshorten-64-to-32 ', '-Wunreachable-code-return ', '-Wshift-sign-overflow ',
+                  '-Wkeyword-macro ')
+          lines = open(p).read().splitlines(True)
+          kept = [l for l in lines if not l.strip().startswith(skip)]
+          open(p, 'w').write(''.join(kept))
+          print('Android.mk lines', len(lines), '->', len(kept))
+          EOF
           "$ANDROID_NDK_HOME/ndk-build" \
             NDK_PROJECT_PATH="$PWD/thirdparty/SDL-src" \
             APP_BUILD_SCRIPT="$PWD/thirdparty/SDL-src/Android.mk" \
