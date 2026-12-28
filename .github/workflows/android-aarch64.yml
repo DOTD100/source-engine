@@ -62,6 +62,20 @@ jobs:
           clang --version
           ./waf configure -T release --togles --android=aarch64,host,21 --disable-warns
 
+      - name: Build SDL2 (16 KB aligned)
+        env:
+          ANDROID_NDK_HOME: ${{ runner.temp }}/android-ndk-r10e
+          NDK_HOME: ${{ runner.temp }}/android-ndk-r10e
+        run: |
+          "$ANDROID_NDK_HOME/ndk-build" \
+            NDK_PROJECT_PATH="$PWD/thirdparty/SDL-src" \
+            APP_BUILD_SCRIPT="$PWD/thirdparty/SDL-src/Android.mk" \
+            APP_PLATFORM=android-21 \
+            APP_ABI=arm64-v8a \
+            APP_LDFLAGS="-Wl,-z,max-page-size=16384" \
+            -j4
+          ls -la thirdparty/SDL-src/libs/arm64-v8a/
+
       - name: Build
         env:
           ANDROID_NDK_HOME: ${{ runner.temp }}/android-ndk-r10e
@@ -77,6 +91,11 @@ jobs:
           find . -name '*.so' -not -path './lib/*' -not -path './thirdparty/*' | sort
           mkdir -p dist
           find . -maxdepth 4 -name '*.so' -not -path './lib/*' -not -path './thirdparty/*' -exec cp -v {} dist/ \;
+          if [ -f thirdparty/SDL-src/libs/arm64-v8a/libSDL2.so ]; then
+            cp -v thirdparty/SDL-src/libs/arm64-v8a/libSDL2.so dist/libSDL2.so
+          else
+            echo "::warning::SDL2 build output missing, dist has no libSDL2.so"
+          fi
           ls -la dist
 
       - name: Upload artifacts

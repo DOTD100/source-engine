@@ -283,6 +283,9 @@ class Android:
 	# they go before object list
 	def linkflags(self):
 		linkflags = []
+		if self.is_arm64():
+			# Align ELF load segments for 16 KB page size devices (Android 15+)
+			linkflags += ['-Wl,-z,max-page-size=16384']
 		if self.is_host():
 			linkflags += ['--gcc-toolchain=%s' % self.gen_gcc_toolchain_path()]
 
