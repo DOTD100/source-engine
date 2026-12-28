@@ -1,0 +1,73 @@
+#! /usr/bin/env python
+# encoding: utf-8
+
+# Lua 5.1.5 virtual machine as a static library for the engine.
+# Vendored source lives in luavm/lua-5.1.5 (MIT license).
+
+import os
+
+top = '.'
+PROJECT_NAME = 'lua51'
+
+LUA_SOURCES = [
+	'lapi.c',
+	'lcode.c',
+	'ldebug.c',
+	'ldo.c',
+	'ldump.c',
+	'lfunc.c',
+	'lgc.c',
+	'llex.c',
+	'lmem.c',
+	'lobject.c',
+	'lopcodes.c',
+	'lparser.c',
+	'lstate.c',
+	'lstring.c',
+	'ltable.c',
+	'ltm.c',
+	'lundump.c',
+	'lvm.c',
+	'lzio.c',
+	'lauxlib.c',
+	'lbaselib.c',
+	'ldblib.c',
+	'liolib.c',
+	'lmathlib.c',
+	'loslib.c',
+	'lstrlib.c',
+	'ltablib.c',
+	'linit.c',
+	'lualib.c'
+]
+
+def options(opt):
+	# stub
+	return
+
+def configure(conf):
+	conf.env.append_unique('DEFINES', ['LUA_USE_POSIX', 'LUA_USE_DLOPEN'])
+
+def build(bld):
+	srcroot = os.path.join('lua-5.1.5', 'src')
+	source = [os.path.join(srcroot, s) for s in LUA_SOURCES]
+
+	includes = [srcroot]
+
+	libs = ['m']
+	if bld.env.DEST_OS == 'android':
+		libs += ['ANDROID_SUPPORT']
+
+	install_path = None if bld.env.BUILD_SDK else bld.env.LIBDIR
+
+	bld.stlib(
+		source   = source,
+		target   = PROJECT_NAME,
+		name     = PROJECT_NAME,
+		features = 'c',
+		includes = includes,
+		use      = libs,
+		cflags   = ['-std=gnu99', '-Wno-unused', '-Wno-parentheses'],
+		install_path = install_path,
+		idx      = bld.get_taskgen_count()
+	)
