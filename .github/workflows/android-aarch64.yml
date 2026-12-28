@@ -66,6 +66,7 @@ jobs:
         env:
           ANDROID_NDK_HOME: ${{ runner.temp }}/android-ndk-r10e
           NDK_HOME: ${{ runner.temp }}/android-ndk-r10e
+          NDK_TOOLCHAIN_VERSION: clang
         run: |
           "$ANDROID_NDK_HOME/ndk-build" \
             NDK_PROJECT_PATH="$PWD/thirdparty/SDL-src" \
