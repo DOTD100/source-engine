@@ -28,6 +28,7 @@
 #include "movehelper_server.h"
 #include "networkstringtable_gamedll.h"
 #include "filesystem.h"
+#include "glua_shared.h"
 #include "func_areaportalwindow.h"
 #include "igamesystem.h"
 #include "init_factory.h"
@@ -742,6 +743,9 @@ bool CServerGameDLL::DLLInit( CreateInterfaceFn appSystemFactory,
 	gamestatsuploader->InitConnection();
 #endif
 
+	// garrysmod game layer: create the shared Lua state
+	GLua_Init();
+
 	return true;
 }
 
@@ -798,6 +802,8 @@ void CServerGameDLL::DLLShutdown( void )
 
 	gameeventmanager = NULL;
 	
+	GLua_Shutdown();
+
 	DisconnectTier3Libraries();
 	DisconnectTier2Libraries();
 	ConVar_Unregister();

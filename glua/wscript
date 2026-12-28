@@ -1,0 +1,36 @@
+#! /usr/bin/env python
+# encoding: utf-8
+
+# GLua shared layer: Lua state plus engine bindings, built on top of the
+# vendored Lua 5.1.5 static library (luavm).
+
+top = '.'
+PROJECT_NAME = 'glua'
+
+def options(opt):
+	# stub
+	return
+
+def configure(conf):
+	conf.env.append_unique('DEFINES', ['GLUA_STATIC_LIB=1'])
+
+def build(bld):
+	install_path = None if bld.env.BUILD_SDK else bld.env.LIBDIR
+
+	bld.stlib(
+		source   = ['glua_shared.cpp'],
+		target   = PROJECT_NAME,
+		name     = PROJECT_NAME,
+		features = 'cxx',
+		includes = [
+			'.',
+			'../../public',
+			'../../public/tier0',
+			'../../public/tier1',
+			'../../public/tier2',
+			'../../common'
+		],
+		use      = ['lua51', 'tier0', 'tier1', 'vstdlib'],
+		install_path = install_path,
+		idx      = bld.get_taskgen_count()
+	)
